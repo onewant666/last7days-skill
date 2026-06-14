@@ -1,0 +1,19 @@
+[project]
+name = "last7days-skill"
+version = "1.0.0"
+description = "AI agent skill for 7-day internet buzz research across Reddit, X, YouTube, HN, Polymarket, Bilibili, and the web"
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.28.0",
+    "jinja2>=3.1.0",
+    "python-dateutil>=2.8.0",
+    "vaderSentiment>=3.3.2",
+]
+
+[project.scripts]
+last7days-collect = "scripts.collect:main"
+last7days-report = "scripts.report:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,165 @@
+{# last7days Report Template — Jinja2 #}
+{# ======================================== #}
+# 🔥 "{{ topic }}" — 7-Day Buzz Report
+
+**Generated:** {{ generated_at }}
+**Heat Index:** {{ heat_index }}/100 {{ heat_level.emoji }} `{{ heat_level.level.upper() }}`
+**Sources:** {{ sources_used | join(", ") }}
+
+> {{ heat_level.description }}
+
+---
+
+## 📊 Executive Summary
+
+{% if total_items > 0 %}
+Over the past 7 days, **{{ total_items }}** discussion items were collected across **{{ sources_used | length }}** platforms about "{{ topic }}". The overall sentiment leans **{{ dominant_sentiment }}** ({{ sentiment_dist.positive.pct }}% positive, {{ sentiment_dist.neutral.pct }}% neutral, {{ sentiment_dist.negative.pct }}% negative).
+
+{% if heat_index >= 60 %}
+🔥 This topic is generating **significant buzz**. The highest engagement is on **{{ top_platform }}**, with {{ top_platform_items }} items and an average heat score of {{ top_platform_avg_heat }}.
+{% elif heat_index >= 30 %}
+🌡️ This topic has **moderate discussion** concentrated in specific communities. Engagement is steady but not viral.
+{% else %}
+❄️ This topic has **limited discussion**. It may be too niche, too new, or outside the interest of tracked communities.
+{% endif %}
+{% else %}
+⚠️ **No significant discussion found** for "{{ topic }}" in the past 7 days across tracked platforms. This may indicate:
+- The topic is very new and hasn't gained traction yet
+- The topic is too niche for mainstream platforms
+- Try broader search terms or a longer time window
+{% endif %}
+
+{% if previous_comparison %}
+📈 **Trend:** {{ previous_comparison }}
+{% endif %}
+
+---
+
+## 🗺 Heat Map
+
+| Platform | Activity | Items | Avg Heat | Top Keywords |
+|----------|----------|-------|----------|-------------|
+{% for p in platforms %}
+| **{{ p.label }}** | {{ p.bar }} {{ p.heat_pct }}% | {{ p.count }} | {{ p.avg_heat }} | {{ p.top_keywords[:3] | join(", ") }} |
+{% endfor %}
+
+> Activity bar: █████ = relative discussion volume across platforms.
+
+---
+
+## 📈 Discussion Timeline
+
+{% if timeline %}
+{% for day in timeline %}
+### {{ day.label }} ({{ day.date }})
+{% for event in day.events %}
+- **[{{ event.platform }}]** [{{ event.title | truncate(100) }}]({{ event.url }}) — {{ event.engagement_summary }} {{ event.sentiment_emoji }}
+{% endfor %}
+{% endfor %}
+{% else %}
+*Not enough timestamped data to build a timeline.*
+{% endif %}
+
+---
+
+## 🔍 Key Opinion Clusters
+
+{% if clusters %}
+{% for cluster in clusters %}
+### {{ loop.index }}. {{ cluster.theme }}
+{{ cluster.summary }}
+
+**Supporting voices:** {{ cluster.supporters[:3] | join(", ") }}
+**Counter voices:** {{ cluster.critics[:3] | join(", ") if cluster.critics else "No significant counter-arguments found" }}
+{% if cluster.representative_quote %}
+> "{{ cluster.representative_quote | truncate(200) }}"
+{% endif %}
+
+{% endfor %}
+{% else %}
+*Insufficient data to form opinion clusters — try a broader topic or longer time window.*
+{% endif %}
+
+---
+
+## 💬 Platform Detail
+
+{% for section in platform_sections %}
+### {{ section.label }}
+
+| # | Title | Engagement | Sentiment | Age |
+|---|-------|------------|-----------|-----|
+{% for item in section.top_items %}
+| {{ loop.index }} | [{{ item.title | truncate(80) }}]({{ item.url }}) | {{ item.engagement_str }} | {{ item.sentiment_emoji }} | {{ item.age }} |
+{% endfor %}
+
+{% if section.notable_comments %}
+**Selected Discussion:**
+{% for comment in section.notable_comments %}
+> "{{ comment | truncate(200) }}"
+{% endfor %}
+{% endif %}
+
+{% endfor %}
+
+---
+
+## 🔄 Cross-Platform Consensus & Divergence
+
+{% if cross_platform %}
+{% for analysis in cross_platform %}
+### {{ analysis.title }}
+{{ analysis.body }}
+{% endfor %}
+{% else %}
+*Cross-platform patterns are difficult to determine with the available data. More sources or a broader topic may help.*
+{% endif %}
+
+---
+
+## 💡 Key Insights
+
+{% if insights %}
+{% for insight in insights %}
+{{ loop.index }}. **{{ insight.title }}**
+   {{ insight.body }}
+{% endfor %}
+{% else %}
+1. **Limited Data**: Not enough signals to draw strong conclusions. Consider expanding the search terms or time window.
+2. **Niche Topic**: This topic may be more actively discussed in specialized forums or private communities that aren't captured by our public sources.
+3. **Timing**: Discussion may peak at a different time — check back in a few days or adjust the window.
+{% endif %}
+
+---
+
+## 📎 Citation Index
+
+{% if citations %}
+{% for citation in citations %}
+{{ loop.index }}. **[{{ citation.platform }}]** [{{ citation.title | truncate(100) }}]({{ citation.url }})
+   - Published: {{ citation.published_at }} | Heat Score: {{ citation.heat_score }} | Sentiment: {{ citation.sentiment_label }}
+{% endfor %}
+{% else %}
+*No citations available for this report.*
+{% endif %}
+
+---
+
+## 📐 Methodology
+
+**Data collected** from {{ sources_used | join(", ") }} via public APIs and web search.
+**Time window:** {{ window_start }} to {{ window_end }} (UTC).
+**Heat scores** combine engagement volume, recency decay (36h half-life), and platform significance.
+**Sentiment analysis** uses VADER lexicon (English) and keyword-based approach (Chinese).
+**Opinion clustering** groups related discussion themes across platforms.
+
+**Data collection notes:**
+
+| Source | Status | Items | Note |
+|--------|--------|-------|------|
+{% for p in platforms %}
+| {{ p.label }} | {{ p.status_icon }} | {{ p.count }} | {{ p.note }} |
+{% endfor %}
+
+---
+*Report generated by `last7days` v1.0.0 in {{ elapsed_seconds }}s*
